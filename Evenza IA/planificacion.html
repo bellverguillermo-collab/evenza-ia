@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evenza IA · Planificación integral</title>
+    <meta name="description" content="Herramientas para planificar eventos: presupuesto, proveedores, personal, decoración, agenda y checklist.">
+    <meta name="theme-color" content="#f97316">
+    <link rel="canonical" href="planificacion.html">
+    <link rel="icon" type="image/svg+xml" href="img/eventix_logo.svg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="styles.css?v=14">
+</head>
+<body>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="brand-logo">
+                    <i class="bi bi-hexagon-fill text-primary"></i>
+                    Evenza IA
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-category">Principal</div>
+                <a href="index.html" class="nav-link">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="marketing.html" class="nav-link">
+                    <i class="bi bi-rocket-takeoff"></i>
+                    <span>Marketing IA</span>
+                </a>
+                <a href="planificacion.html" class="nav-link active">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>Planificación</span>
+                </a>
+                <a href="mis-eventos.html" class="nav-link">
+                    <i class="bi bi-kanban"></i>
+                    <span>Mis eventos</span>
+                </a>
+
+                <div class="nav-category">Gestión</div>
+                <a href="asistentes.html" class="nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Asistentes</span>
+                </a>
+                <a href="finanzas.html" class="nav-link">
+                    <i class="bi bi-wallet2"></i>
+                    <span>Finanzas</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="themeToggle" class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-moon-stars"></i> Tema
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-wrapper">
+            <header class="top-header">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle Sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="header-search d-none d-md-block">
+                        <i class="bi bi-search"></i>
+                        <input type="text" placeholder="Buscar tareas, proveedores..." aria-label="Buscar">
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon text-muted position-relative p-2" aria-label="Notificaciones">
+                        <i class="bi bi-bell fs-5"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                    </button>
+                    <a href="login.html" class="btn btn-sm btn-outline-primary d-none d-md-inline-flex align-items-center gap-2">
+                        <i class="bi bi-box-arrow-in-right"></i> Acceder
+                    </a>
+                </div>
+            </header>
+
+            <div class="content-body" id="plan-root" role="main">
+        <header class="mb-4">
+            <h1 class="mb-1">🧭 Planificación integral del evento</h1>
+            <p class="text-muted">Organiza presupuesto, proveedores, personal, decoración y agenda en un solo lugar.</p>
+            <div class="d-flex gap-2 mt-2">
+                <button class="btn btn-success" id="exportPdfBtn" aria-label="Exportar plan a PDF">Exportar PDF</button>
+            </div>
+        </header>
+
+        <div class="plan-layout">
+        <aside class="plan-rail">
+        <section class="card p-3 shadow-sm mb-4" id="stepWizardSection" aria-labelledby="wizardTitle">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h2 id="wizardTitle" class="h5 mb-0">Planificación paso a paso</h2>
+                <span class="badge text-bg-light border" id="wizardStepBadge">Paso 1 de 4</span>
+            </div>
+            <div class="progress mb-3" role="progressbar" aria-label="Progreso de planificación" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" id="wizardProgressBar" style="width: 25%">25%</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3" id="wizardStepTabs">
+                <button class="btn btn-sm btn-outline-primary" type="button" data-step-tab="1">1. Datos del evento</button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-step-tab="2">2. Presupuesto</button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-step-tab="3">3. Personal</button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-step-tab="4">4. Agenda y cierre</button>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary" type="button" id="wizardPrevBtn">Anterior</button>
+                <button class="btn btn-primary" type="button" id="wizardNextBtn">Siguiente</button>
+            </div>
+            <p class="text-muted small mt-2 mb-0" id="wizardHint">Completa los datos básicos del evento (tipo, asistentes y fecha) para empezar.</p>
+        </section>
+
+        <section class="dashboard-card mb-4" aria-labelledby="titulo-planes-guardados">
+            <div class="plan-save-stack">
+                <div class="plan-save-field">
+                    <label for="savedPlanName" class="form-label" id="titulo-planes-guardados">Nombre de la planificación</label>
+                    <input type="text" class="form-control" id="savedPlanName" placeholder="Ej. Congreso anual 2026">
+                    <div class="form-text" id="planAccountHint">Tus planificaciones se guardan en tu cuenta de cliente.</div>
+                </div>
+                <div class="plan-save-field">
+                    <label for="savedPlanSelect" class="form-label">Planificaciones guardadas</label>
+                    <select class="form-select" id="savedPlanSelect">
+                        <option value="">Selecciona una planificación</option>
+                    </select>
+                </div>
+                <div class="plan-save-actions" role="group" aria-label="Acciones de planificación">
+                    <button class="btn btn-primary" id="savePlanBtn" type="button">Guardar</button>
+                    <button class="btn btn-outline-primary" id="savePlanAsBtn" type="button">Guardar como nueva</button>
+                    <button class="btn btn-outline-secondary" id="loadPlanBtn" type="button">Cargar</button>
+                    <button class="btn btn-outline-secondary" id="newPlanBtn" type="button">Nueva</button>
+                    <button class="btn btn-outline-danger" id="deletePlanBtn" type="button">Eliminar</button>
+                </div>
+                <div id="planSaveMsg" class="alert d-none mb-0" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- KPIs visibles del plan -->
+        <section class="mb-4" aria-labelledby="titulo-kpi">
+            <h2 id="titulo-kpi" class="visually-hidden">KPIs del plan</h2>
+            <div class="row g-3">
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="border rounded p-3 h-100 kpi-card">
+                        <div class="fw-bold">Presupuesto</div>
+                        <div id="kpiTotalBudget">€0,00</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="border rounded p-3 h-100 kpi-card">
+                        <div class="fw-bold">Proveedores</div>
+                        <div id="kpiVendorsCount">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="border rounded p-3 h-100 kpi-card">
+                        <div class="fw-bold">Personal</div>
+                        <div id="kpiStaffCount">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="border rounded p-3 h-100 kpi-card">
+                        <div class="fw-bold">Agenda</div>
+                        <div id="kpiAgendaCount">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="border rounded p-3 h-100 kpi-card">
+                        <div class="fw-bold">Licencias</div>
+                        <div id="kpiLicensesCount">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="border rounded p-3 h-100 kpi-card">
+                        <div class="fw-bold">Checklist</div>
+                        <div id="kpiChecklistPct">0%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        </aside>
+        <section class="plan-canvas">
+
+        <!-- Asistente IA de planificación -->
+        <section class="card p-3 shadow-sm mb-4" id="wizardStep1" data-step-section="1" aria-labelledby="titulo-ia">
+            <h2 id="titulo-ia" class="h5 mb-3">Asistente IA de planificación</h2>
+            <div class="row g-3 align-items-end">
+                <div class="col-12">
+                    <label for="aiCondiciones" class="form-label">Condiciones básicas del evento</label>
+                    <textarea class="form-control" id="aiCondiciones" rows="3" placeholder="Ejemplos: evento al aire libre para familias, con música en vivo; presencia de VIP; accesibilidad necesaria; barra de bebidas; previsto para 500 personas, 4 horas, inicio 18:00."></textarea>
+                    <p class="text-muted small mt-1 mb-0">Describe en lenguaje natural: tipo de evento, si es interior/exterior, perfil de asistentes, si habrá alcohol, accesibilidad, VIP/prensa, aforo, duración y hora aproximada.</p>
+                </div>
+                <div class="col-md-8">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label">Ambiente</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="aiAmbiente" id="aiAmbienteInterior">
+                                    <label class="form-check-label" for="aiAmbienteInterior">Interior</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="aiAmbiente" id="aiAmbienteExterior">
+                                    <label class="form-check-label" for="aiAmbienteExterior">Exterior</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Condiciones</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="aiAlcohol">
+                                    <label class="form-check-label" for="aiAlcohol">Alcohol</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="aiFamilias">
+                                    <label class="form-check-label" for="aiFamilias">Familias</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="aiAccesibilidad">
+                                    <label class="form-check-label" for="aiAccesibilidad">Accesibilidad</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="aiVIP">
+                                    <label class="form-check-label" for="aiVIP">VIP/Prensa</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="aiTipoEvento" class="form-label">Tipo de evento</label>
+                    <select class="form-select" id="aiTipoEvento">
+                        <option value="conferencia">Conferencia</option>
+                        <option value="concierto">Concierto</option>
+                        <option value="webinar">Webinar</option>
+                        <option value="workshop">Workshop/Taller</option>
+                        <option value="festival">Festival</option>
+                        <option value="feria">Feria/Expo</option>
+                        <option value="teatro">Obra de teatro</option>
+                        <option value="deporte">Evento deportivo</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="aiFecha" class="form-label">Fecha</label>
+                    <input type="date" class="form-control" id="aiFecha">
+                </div>
+                <div class="col-md-2">
+                    <label for="aiInicio" class="form-label">Inicio</label>
+                    <input type="time" class="form-control" id="aiInicio" value="18:00">
+                </div>
+                <div class="col-md-2">
+                    <label for="aiDuracion" class="form-label">Duración (h)</label>
+                    <input type="number" step="0.5" min="0.5" class="form-control" id="aiDuracion" value="3">
+                </div>
+                <div class="col-md-2">
+                    <label for="aiAforo" class="form-label">Aforo</label>
+                    <input type="number" min="1" class="form-control" id="aiAforo" placeholder="p. ej. 300" value="300">
+                </div>
+                <div class="col-md-3">
+                    <label for="aiPresupuesto" class="form-label">Presupuesto (€)</label>
+                    <input type="number" step="0.01" min="0" class="form-control" id="aiPresupuesto" placeholder="p. ej. 15000" value="15000">
+                </div>
+                <div class="col-md-2">
+                    <label for="aiProduccion" class="form-label">Producción</label>
+                    <select class="form-select" id="aiProduccion">
+                        <option value="basico">Básico</option>
+                        <option value="medio" selected>Medio</option>
+                        <option value="alto">Alto</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="aiUbicacion" class="form-label">Ubicación</label>
+                    <input type="text" class="form-control" id="aiUbicacion" placeholder="Ciudad o zona (p. ej. Madrid)">
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" id="aiGenerarBtn">Generar plan IA</button>
+                </div>
+                <div class="col-12">
+                    <p class="text-muted small mb-0">La IA analizará las condiciones básicas (texto y marcadores) para rellenar presupuesto, proveedores, personal, agenda y sugerir tema. Los campos específicos inferiores son opcionales.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-3 shadow-sm" id="wizardStep2" data-step-section="2" aria-labelledby="titulo-presupuesto">
+            <h2 id="titulo-presupuesto" class="h5 mb-3">Presupuesto</h2>
+            <form class="row g-2" id="budgetForm">
+                <div class="col-5"><input type="text" class="form-control" id="budgetConcept" placeholder="Concepto" required></div>
+                <div class="col-3">
+                    <select class="form-select" id="budgetCategory" required>
+                        <option value="decoración">Decoración</option>
+                        <option value="catering">Catering</option>
+                        <option value="audiovisual">Audio/Visual</option>
+                        <option value="seguridad">Seguridad</option>
+                        <option value="transporte">Transporte</option>
+                        <option value="otros">Otros</option>
+                    </select>
+                </div>
+                <div class="col-2"><input type="number" min="0" step="0.01" class="form-control" id="budgetCost" placeholder="Costo" required></div>
+                <div class="col-2"><button class="btn btn-primary w-100" type="submit">Añadir</button></div>
+            </form>
+            <div class="table-responsive mt-3">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Concepto</th><th>Categoría</th><th class="text-end">Costo</th><th></th></tr></thead>
+                    <tbody id="budgetTable"></tbody>
+                    <tfoot><tr><td colspan="2" class="fw-bold">Total</td><td class="text-end fw-bold" id="budgetTotal">€0,00</td><td></td></tr></tfoot>
+                </table>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+                <button class="btn btn-outline-secondary btn-sm" id="budgetExportCsvBtn" type="button">Exportar CSV</button>
+                <button class="btn btn-outline-secondary btn-sm" id="budgetExportJsonBtn" type="button">Exportar JSON</button>
+            </div>
+        </section>
+
+        <section class="card p-3 shadow-sm" id="wizardStep3" data-step-section="3" aria-labelledby="titulo-personal">
+            <h2 id="titulo-personal" class="h5 mb-3">Personal</h2>
+            <form class="row g-2" id="staffForm">
+                <div class="col-3"><input type="text" class="form-control" id="staffName" placeholder="Nombre" required></div>
+                <div class="col-3"><input type="text" class="form-control" id="staffRole" placeholder="Rol (ej. azafata)" required></div>
+                <div class="col-3"><input type="time" class="form-control" id="staffStart" required></div>
+                <div class="col-3"><input type="time" class="form-control" id="staffEnd" required></div>
+                <div class="col-12"><button class="btn btn-primary w-100" type="submit">Asignar</button></div>
+            </form>
+            <ul class="list-group mt-3" id="staffList"></ul>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button class="btn btn-outline-success btn-sm" type="button" id="hireSelectedStaffBtn">Contratar seleccionados</button>
+                <button class="btn btn-success btn-sm" type="button" id="hireAllStaffBtn">Contratar todo el personal</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="unhireSelectedStaffBtn">Marcar como pendiente</button>
+            </div>
+            <p class="text-muted mt-2 mb-0">
+                Total personal asignado: <span id="staffTotal">0</span> · Contratados: <span id="staffHiredTotal">0</span> · Coste estimado: <span id="staffHiredCost">€0,00</span>
+            </p>
+        </section>
+
+        <div class="plan-step-grid" data-step-section="4">
+            <div class="plan-step-col">
+                <section class="card p-3 shadow-sm" id="wizardStep4" aria-labelledby="titulo-agenda">
+                    <h2 id="titulo-agenda" class="h5 mb-3">Agenda / Timeline</h2>
+                    <form class="row g-2" id="agendaForm">
+                        <div class="col-2"><input type="time" class="form-control" id="agendaTime" required></div>
+                        <div class="col-8"><input type="text" class="form-control" id="agendaDesc" placeholder="Descripción (ej. Apertura de puertas)" required></div>
+                        <div class="col-2"><button class="btn btn-primary w-100" type="submit">Añadir</button></div>
+                    </form>
+                    <ul class="list-group mt-3" id="agendaList"></ul>
+                </section>
+
+                <section class="card p-3 shadow-sm" aria-labelledby="titulo-checklist">
+                    <h2 id="titulo-checklist" class="h5 mb-3">Checklist</h2>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h3 class="h6">Pre-evento</h3>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-venue"><label class="form-check-label" for="chk-venue">Confirmar sede</label></div>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-permits"><label class="form-check-label" for="chk-permits">Permisos y seguros</label></div>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-providers"><label class="form-check-label" for="chk-providers">Contratos con proveedores</label></div>
+                        </div>
+                        <div class="col-md-4">
+                            <h3 class="h6">Durante</h3>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-setup"><label class="form-check-label" for="chk-setup">Montaje y prueba AV</label></div>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-staff"><label class="form-check-label" for="chk-staff">Briefing del personal</label></div>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-safety"><label class="form-check-label" for="chk-safety">Zonas de seguridad</label></div>
+                        </div>
+                        <div class="col-md-4">
+                            <h3 class="h6">Post-evento</h3>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-clean"><label class="form-check-label" for="chk-clean">Limpieza y desmontaje</label></div>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-report"><label class="form-check-label" for="chk-report">Informe de resultados</label></div>
+                            <div class="form-check"><input class="form-check-input checklist-item" type="checkbox" id="chk-feedback"><label class="form-check-label" for="chk-feedback">Encuesta de feedback</label></div>
+                        </div>
+                    </div>
+                    <div class="progress mt-3" role="progressbar" aria-label="Progreso checklist" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" id="checklistProgress" style="width: 0%">0%</div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="plan-step-col">
+                <section class="card p-3 shadow-sm" aria-labelledby="titulo-decoracion">
+                    <h2 id="titulo-decoracion" class="h5 mb-3">Decoración y tema</h2>
+                    <div class="row g-2" id="themeForm">
+                        <div class="col-6"><input type="text" class="form-control" id="themeName" placeholder="Nombre del tema (ej. Futurista)"></div>
+                        <div class="col-3"><input type="color" class="form-control form-control-color" id="themePrimary" value="#f97316" title="Color primario"></div>
+                        <div class="col-3"><input type="color" class="form-control form-control-color" id="themeAccent" value="#22c55e" title="Color acento"></div>
+                        <div class="col-12"><button class="btn btn-outline-primary" id="applyThemeBtn">Aplicar tema</button></div>
+                    </div>
+                    <div class="p-3 border rounded mt-3" id="themePreview">
+                        <span class="badge rounded-pill me-2" id="themeBadgePrimary">Primario</span>
+                        <span class="badge rounded-pill" id="themeBadgeAccent">Acento</span>
+                        <p class="mt-2 mb-0 text-muted" id="themeLabel">Tema: —</p>
+                    </div>
+                </section>
+
+                <section id="licensesSection" class="card p-3 shadow-sm" aria-labelledby="licensesTitle">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        <h2 id="licensesTitle" class="h5 mb-0">Permisos y licencias</h2>
+                        <button class="btn btn-outline-primary btn-sm ms-auto" id="exportLicensesBtn" aria-label="Exportar licencias a CSV">
+                            <i class="bi bi-filetype-csv me-1"></i> Exportar CSV
+                        </button>
+                    </div>
+                    <p class="text-muted mb-3">Sugeridos por IA según condiciones del evento. Ajusta el estado, responsable y fechas según tu municipio.</p>
+                    <div class="table-responsive">
+                        <table id="licensesTable" class="table table-sm align-middle styled-table" aria-describedby="licensesTitle">
+                            <thead>
+                                <tr>
+                                    <th role="button" data-sort="name" title="Ordenar por nombre">Permiso / Licencia</th>
+                                    <th role="button" data-sort="status" title="Ordenar por estado">Estado</th>
+                                    <th role="button" data-sort="responsible" title="Ordenar por responsable">Responsable</th>
+                                    <th role="button" data-sort="deadline" title="Ordenar por fecha límite">Fecha límite</th>
+                                    <th class="text-end" role="button" data-sort="cost" title="Ordenar por costo">Est. costo</th>
+                                    <th>Notas</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Resumen para impresión/PDF -->
+        <section class="card p-3 shadow-sm mt-4 d-none" id="printSummary" aria-labelledby="titulo-resumen">
+            <h2 id="titulo-resumen" class="h5 mb-3">Resumen del plan</h2>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Presupuesto total</div>
+                        <div id="summaryTotalBudget">€0,00</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Proveedores</div>
+                        <div id="summaryVendorsCount">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Personal asignado</div>
+                        <div id="summaryStaffCount">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Agenda (items)</div>
+                        <div id="summaryAgendaCount">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Licencias (items)</div>
+                        <div id="summaryLicensesCount">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Licencias (total)</div>
+                        <div id="summaryLicensesTotal">€0,00</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Checklist completado</div>
+                        <div id="summaryChecklistPct">0%</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 h-100">
+                        <div class="fw-bold">Generado</div>
+                        <div id="summaryGeneratedAt">—</div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-muted mt-3">Este resumen se incluye al exportar a PDF junto con las secciones del plan.</p>
+        </section>
+
+        </section>
+        </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js?v=9" defer></script>
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.querySelector('.sidebar');
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>
+
+
